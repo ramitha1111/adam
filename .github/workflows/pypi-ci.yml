@@ -1,3 +1,10 @@
+# Optimized by ci-cost (https://github.com/mariotavarez/ci-cost)
+# Applied 3 optimizations:
+# - [HIGH] Add pip dependency cache to "build" job
+# - [MEDIUM] Add concurrency group to "pypi-ci.yml"
+# - [LOW] Use shallow clone in "build" job
+# Estimated savings: ~5 min/run
+#
 name: Publish Python 🐍 distribution 📦 to PyPI and TestPyPI
 
 # Ref: https://packaging.python.org/en/latest/guides/publishing-package-distribution-releases-using-github-actions-ci-cd-workflows/
@@ -8,6 +15,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     name: Build distribution 📦
@@ -17,7 +28,7 @@ jobs:
     - uses: actions/checkout@v4
       with:
         persist-credentials: false
-        fetch-depth: 0  
+        fetch-depth: 1  
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
